@@ -170,7 +170,10 @@ button[disabled]{opacity:.6;cursor:wait}
     if (!ENDPOINT) { document.getElementById("preview").hidden = false; return done(); }
     btn.disabled = true; btn.textContent = "Sending…";
     const body = new URLSearchParams();
-    for (const [k, v] of data) body.append(k, String(v).trim());
+    // Send the readable question text as each column name in the Google Sheet.
+    const LABELS = { firstName: "First name", lastName: "Last name", phone: "Phone", email: "Email" };
+    QUESTIONS.forEach(q => { if (q.id) LABELS[q.id] = q.label; });
+    for (const [k, v] of data) body.append(LABELS[k] || k, String(v).trim());
     try {
       await fetch(ENDPOINT, { method: "POST", mode: "no-cors", body });
       done();
