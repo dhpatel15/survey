@@ -173,7 +173,9 @@ button[disabled]{opacity:.6;cursor:wait}
     // Send the readable question text as each column name in the Google Sheet.
     const LABELS = { firstName: "First name", lastName: "Last name", phone: "Phone", email: "Email" };
     QUESTIONS.forEach(q => { if (q.id) LABELS[q.id] = q.label; });
-    for (const [k, v] of data) body.append(LABELS[k] || k, String(v).trim());
+    // Always send every field, in the order it appears on the page, so the sheet's columns match the survey.
+    const ORDER = ["firstName", "lastName", "phone", "email"].concat(QUESTIONS.filter(q => q.id).map(q => q.id));
+    ORDER.forEach(k => body.append(LABELS[k] || k, String(data.get(k) || "").trim()));
     try {
       await fetch(ENDPOINT, { method: "POST", mode: "no-cors", body });
       done();
