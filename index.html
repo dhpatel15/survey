@@ -54,6 +54,7 @@ input:focus-visible,textarea:focus-visible,.choice input:focus-visible+span,butt
 button{font:700 18px "Space Grotesk",sans-serif;background:var(--acc);color:var(--accInk);border:0;border-radius:14px;padding:16px;min-height:56px;cursor:pointer;width:100%}
 button[disabled]{opacity:.6;cursor:wait}
 .note{color:var(--soft);font-size:13px;text-align:center;margin:0}
+.note:empty{display:none}
 #thanks{display:none;background:var(--card);border-radius:18px;padding:40px 24px;text-align:center}
 #thanks h2{font:700 32px/1.1 "Space Grotesk",sans-serif;margin:0 0 10px}
 #thanks p{margin:0;color:var(--soft)}
@@ -91,7 +92,7 @@ button[disabled]{opacity:.6;cursor:wait}
     <input class="hp" type="text" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 
     <button type="submit" id="submit">Submit</button>
-    <p class="note">We only use your answers to improve what we do.</p>
+    <p class="note" role="alert"></p>
   </form>
 
   <div id="thanks" role="status" aria-live="polite">
