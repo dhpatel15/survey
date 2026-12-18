@@ -70,10 +70,17 @@ button[disabled]{opacity:.6;cursor:wait}
         <div class="err" id="lastName-err"></div>
       </div>
     </div>
-    <div>
-      <label for="email">Email <span class="opt">(optional)</span></label>
-      <input type="email" id="email" name="email" autocomplete="email" maxlength="120">
-      <div class="err" id="email-err"></div>
+    <div class="row">
+      <div>
+        <label for="phone">Phone number <span class="req">*</span></label>
+        <input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" required maxlength="30">
+        <div class="err" id="phone-err"></div>
+      </div>
+      <div>
+        <label for="email">Email <span class="opt">(optional)</span></label>
+        <input type="email" id="email" name="email" autocomplete="email" maxlength="120">
+        <div class="err" id="email-err"></div>
+      </div>
     </div>
 
     <div id="questions"></div>
@@ -128,6 +135,8 @@ button[disabled]{opacity:.6;cursor:wait}
     const set = (id, msg) => { const e = document.getElementById(id + "-err"); if (e) e.textContent = msg; if (msg) { ok = false; first = first || id; } };
     set("firstName", data.get("firstName").trim() ? "" : "Please enter your first name.");
     set("lastName", data.get("lastName").trim() ? "" : "Please enter your last name.");
+    const ph = data.get("phone").trim();
+    set("phone", !ph ? "Please enter your phone number." : (/^[+\d\s().-]+$/.test(ph) && ph.replace(/\D/g, "").length >= 7 ? "" : "That phone number doesn't look right."));
     const em = data.get("email").trim();
     set("email", !em || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) ? "" : "That email doesn't look right.");
     QUESTIONS.forEach(q => set(q.id, q.required && !String(data.get(q.id) || "").trim() ? "Please answer this question." : ""));
