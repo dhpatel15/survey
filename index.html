@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f9);--card:light-dark(#ffffff,#0d3141);--line:light-dark(#b9dbe7,#1f4a5c);--soft:light-dark(#4a6a77,#9cc0cd);--acc:#ff2e7e;--accInk:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:40px 20px 28px;max-width:640px;margin:0 auto}
+h1{font:700 clamp(32px,8vw,48px)/1.05 "Space Grotesk",sans-serif;margin:0 0 12px}
+header p{margin:0;color:var(--soft);font-size:17px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--acc);margin-bottom:18px}
+</style>
+<header>
+  <span class="dot" aria-hidden="true"></span>
+  <h1>Tell us what you think</h1>
+  <p>It takes about a minute. Thank you for helping us improve.</p>
+</header>
+
+<style>
+main{max-width:640px;margin:0 auto;padding:0 16px 56px}
+form{background:var(--card);border-radius:18px;padding:24px 20px;display:grid;gap:26px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr)}}
+label,legend{display:block;font-weight:600;margin-bottom:8px;padding:0}
+.req{color:var(--acc)}
+.opt{color:var(--soft);font-weight:400;font-size:14px}
+fieldset{border:0;margin:0;padding:0}
+input[type=text],input[type=email],textarea{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px}
+textarea{min-height:110px;resize:vertical}
+input:focus-visible,textarea:focus-visible,.choice input:focus-visible+span,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.choices{display:flex;flex-wrap:wrap;gap:10px}
+.choice{position:relative;margin:0;font-weight:500}
+.choice input{position:absolute;opacity:0;width:1px;height:1px}
+.choice span{display:flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:10px 16px;border:2px solid var(--line);border-radius:12px;cursor:pointer}
+.choice input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scale{display:flex;justify-content:space-between;color:var(--soft);font-size:13px;margin-top:6px;max-width:300px}
+.err{color:var(--acc);font-size:14px;margin-top:6px;min-height:0}
+.hp{position:absolute;left:-9999px}
+button{font:700 18px "Space Grotesk",sans-serif;background:var(--acc);color:var(--accInk);border:0;border-radius:14px;padding:16px;min-height:56px;cursor:pointer;width:100%}
+button[disabled]{opacity:.6;cursor:wait}
+.note{color:var(--soft);font-size:13px;text-align:center;margin:0}
+#thanks{display:none;background:var(--card);border-radius:18px;padding:40px 24px;text-align:center}
+#thanks h2{font:700 32px/1.1 "Space Grotesk",sans-serif;margin:0 0 10px}
+#thanks p{margin:0;color:var(--soft)}
+#preview{margin-top:14px!important;font-size:13px}
+</style>
+<main>
+  <form id="survey" novalidate>
+    <div class="row">
+      <div>
+        <label for="firstName">First name <span class="req">*</span></label>
+        <input type="text" id="firstName" name="firstName" autocomplete="given-name" required maxlength="80">
+        <div class="err" id="firstName-err"></div>
+      </div>
+      <div>
+        <label for="lastName">Last name <span class="req">*</span></label>
+        <input type="text" id="lastName" name="lastName" autocomplete="family-name" required maxlength="80">
+        <div class="err" id="lastName-err"></div>
+      </div>
+    </div>
+    <div>
+      <label for="email">Email <span class="opt">(optional)</span></label>
+      <input type="email" id="email" name="email" autocomplete="email" maxlength="120">
+      <div class="err" id="email-err"></div>
+    </div>
+
+    <div id="questions"></div>
+
+    <input class="hp" type="text" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <button type="submit" id="submit">Submit</button>
+    <p class="note">We only use your answers to improve what we do.</p>
+  </form>
+
+  <div id="thanks" role="status" aria-live="polite">
+    <h2>Thank you!</h2>
+    <p>Your answers have been received.</p>
+    <p id="preview" hidden>Preview mode: no answers were saved because the Google Sheet link isn't set yet.</p>
+  </div>
+</main>
+
+<script>
+{
+  // ===== SETTINGS: edit these =====
+  // Paste your Google Apps Script web app URL here (see SETUP.md).
+  const ENDPOINT = "";
+
+  // Survey questions. type: "rating" (1–5), "choice" (pick one), "text" (free answer).
+  const QUESTIONS = [
+    { id: "q1", label: "Question 1", type: "rating", required: true, low: "Poor", high: "Excellent" },
+    { id: "q2", label: "Question 2", type: "choice", required: true, options: ["Option A", "Option B", "Option C", "Other"] },
+    { id: "q3", label: "Question 3", type: "choice", required: true, options: ["Yes", "No", "Not sure"] },
+    { id: "q4", label: "Question 4", type: "text", required: false }
+  ];
+  // ================================
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const req = q => q.required ? ' <span class="req">*</span>' : ' <span class="opt">(optional)</span>';
+  const choices = (q, opts) => '<div class="choices">' + opts.map(o =>
+    `<label class="choice"><input type="radio" name="${q.id}" value="${esc(o)}"${q.required ? " required" : ""}><span>${esc(o)}</span></label>`).join("") + '</div>';
+
+  const box = document.getElementById("questions");
+  box.style.display = "grid"; box.style.gap = "26px";
+  box.innerHTML = QUESTIONS.map(q => {
+    if (q.type === "text") return `<div><label for="${q.id}">${esc(q.label)}${req(q)}</label><textarea id="${q.id}" name="${q.id}" maxlength="1500"${q.required ? " required" : ""}></textarea><div class="err" id="${q.id}-err"></div></div>`;
+    const opts = q.type === "rating" ? ["1","2","3","4","5"] : q.options;
+    const scale = q.type === "rating" ? `<div class="scale"><span>${esc(q.low || "")}</span><span>${esc(q.high || "")}</span></div>` : "";
+    return `<fieldset><legend>${esc(q.label)}${req(q)}</legend>${choices(q, opts)}${scale}<div class="err" id="${q.id}-err"></div></fieldset>`;
+  }).join("");
+
+  const form = document.getElementById("survey");
+  const btn = document.getElementById("submit");
+
+  function validate(data) {
+    let ok = true, first = null;
+    const set = (id, msg) => { const e = document.getElementById(id + "-err"); if (e) e.textContent = msg; if (msg) { ok = false; first = first || id; } };
+    set("firstName", data.get("firstName").trim() ? "" : "Please enter your first name.");
+    set("lastName", data.get("lastName").trim() ? "" : "Please enter your last name.");
+    const em = data.get("email").trim();
+    set("email", !em || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) ? "" : "That email doesn't look right.");
+    QUESTIONS.forEach(q => set(q.id, q.required && !String(data.get(q.id) || "").trim() ? "Please answer this question." : ""));
+    if (first) { const el = document.getElementById(first) || form.querySelector(`[name="${first}"]`); el && el.focus(); }
+    return ok;
+  }
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const data = new FormData(form);
+    if (!validate(data)) return;
+    const done = () => { form.style.display = "none"; document.getElementById("thanks").style.display = "block"; window.scrollTo(0, 0); };
+    if (data.get("website")) return done(); // spam bot filled the hidden field
+    data.delete("website");
+    if (!ENDPOINT) { document.getElementById("preview").hidden = false; return done(); }
+    btn.disabled = true; btn.textContent = "Sending…";
+    const body = new URLSearchParams();
+    for (const [k, v] of data) body.append(k, String(v).trim());
+    try {
+      await fetch(ENDPOINT, { method: "POST", mode: "no-cors", body });
+      done();
+    } catch (err) {
+      btn.disabled = false; btn.textContent = "Submit";
+      document.querySelector(".note").textContent = "Couldn't send. Check your connection and try again.";
+    }
+  });
+}
+</script>
+</body>
+</html>
