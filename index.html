@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quick survey</title>
+<title>Your Voice Matters: Edison Better Living Seminar Feedback</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -20,12 +20,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 header{padding:40px 20px 28px;max-width:640px;margin:0 auto}
 h1{font:700 clamp(32px,8vw,48px)/1.05 "Space Grotesk",sans-serif;margin:0 0 12px}
 header p{margin:0;color:var(--soft);font-size:17px}
+header .sub{font:700 20px/1.25 "Space Grotesk",sans-serif;color:var(--ink);margin:0 0 10px}
+h2.sec{font:700 22px/1.2 "Space Grotesk",sans-serif;margin:8px 0 -8px;padding-top:20px;border-top:2px solid var(--line)}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--acc);margin-bottom:18px}
 </style>
 <header>
   <span class="dot" aria-hidden="true"></span>
-  <h1>Tell us what you think</h1>
-  <p>It takes about a minute. Thank you for helping us improve.</p>
+  <h1>Your Voice Matters</h1>
+  <p class="sub">Edison Better Living Seminar Feedback</p>
+  <p>It takes about two minutes. Thank you for helping us make future seminars even better.</p>
 </header>
 
 <style>
@@ -106,10 +109,17 @@ button[disabled]{opacity:.6;cursor:wait}
 
   // Survey questions. type: "rating" (1–5), "choice" (pick one), "text" (free answer).
   const QUESTIONS = [
-    { id: "q1", label: "How would you rate this seminar?", type: "rating", required: true, low: "Poor", high: "Excellent" },
-    { id: "q2", label: "Question 2", type: "choice", required: true, options: ["Option A", "Option B", "Option C", "Other"] },
-    { id: "q3", label: "Question 3", type: "choice", required: true, options: ["Yes", "No", "Not sure"] },
-    { id: "q4", label: "Question 4", type: "text", required: false }
+    { type: "heading", label: "Rate the seminar" },
+    { id: "q1", label: "How would you rate the seminar overall?", type: "rating", required: true, low: "Poor", high: "Excellent" },
+    { id: "q2", label: "How would you rate the speaker(s)?", type: "rating", required: true, low: "Poor", high: "Excellent" },
+    { id: "q3", label: "How relevant was the content to your daily life?", type: "rating", required: true, low: "Not relevant", high: "Very relevant" },
+    { id: "q4", label: "How likely are you to recommend this seminar to a friend or family member?", type: "rating", required: true, low: "Not likely", high: "Very likely" },
+    { type: "heading", label: "Your thoughts" },
+    { id: "q5", label: "What did you like most about today\u2019s seminar?", type: "text", required: false },
+    { id: "q6", label: "What topics would you like to see at future seminars?", type: "text", required: false },
+    { id: "q7", label: "What are you most excited to put into practice after today?", type: "text", required: false },
+    { type: "heading", label: "Stay in touch" },
+    { id: "updates", label: "Would you like to hear about upcoming seminars?", type: "choice", required: false, options: ["Yes", "No"] }
   ];
   // ================================
 
@@ -121,6 +131,7 @@ button[disabled]{opacity:.6;cursor:wait}
   const box = document.getElementById("questions");
   box.style.display = "grid"; box.style.gap = "26px";
   box.innerHTML = QUESTIONS.map(q => {
+    if (q.type === "heading") return `<h2 class="sec">${esc(q.label)}</h2>`;
     if (q.type === "text") return `<div><label for="${q.id}">${esc(q.label)}${req(q)}</label><textarea id="${q.id}" name="${q.id}" maxlength="1500"${q.required ? " required" : ""}></textarea><div class="err" id="${q.id}-err"></div></div>`;
     const opts = q.type === "rating" ? ["1","2","3","4","5"] : q.options;
     const scale = q.type === "rating" ? `<div class="scale"><span>${esc(q.low || "")}</span><span>${esc(q.high || "")}</span></div>` : "";
@@ -139,7 +150,7 @@ button[disabled]{opacity:.6;cursor:wait}
     set("phone", !ph ? "Please enter your phone number." : (/^[+\d\s().-]+$/.test(ph) && ph.replace(/\D/g, "").length >= 7 ? "" : "That phone number doesn't look right."));
     const em = data.get("email").trim();
     set("email", !em || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) ? "" : "That email doesn't look right.");
-    QUESTIONS.forEach(q => set(q.id, q.required && !String(data.get(q.id) || "").trim() ? "Please answer this question." : ""));
+    QUESTIONS.filter(q => q.id).forEach(q => set(q.id, q.required && !String(data.get(q.id) || "").trim() ? "Please answer this question." : ""));
     if (first) { const el = document.getElementById(first) || form.querySelector(`[name="${first}"]`); el && el.focus(); }
     return ok;
   }
