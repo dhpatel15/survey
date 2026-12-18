@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06222e">
 <title>Your Voice Matters: Edison Better Living Seminar Feedback</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f9);--card:light-dark(#ffffff,#0d3141);--line:light-dark(#b9dbe7,#1f4a5c);--soft:light-dark(#4a6a77,#9cc0cd);--acc:#ff2e7e;--accInk:#fff}
+:root{color-scheme:dark;--bg:#06222e;--ink:#e6f4f9;--card:#0d3141;--line:#1f4a5c;--soft:#9cc0cd;--acc:#ff2e7e;--accInk:#fff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -18,12 +19,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 
 <style>
 header{padding:40px 20px 28px;max-width:640px;margin:0 auto}
+.logo{position:fixed;top:12px;right:16px;width:120px;height:auto;z-index:10;pointer-events:none}
+@media(max-width:700px){.logo{width:96px;top:10px;right:12px}header{padding-top:92px}}
 h1{font:700 clamp(32px,8vw,48px)/1.05 "Space Grotesk",sans-serif;margin:0 0 12px}
 header p{margin:0;color:var(--soft);font-size:17px}
 header .sub{font:700 20px/1.25 "Space Grotesk",sans-serif;color:var(--ink);margin:0 0 10px}
 h2.sec{font:700 22px/1.2 "Space Grotesk",sans-serif;margin:8px 0 -8px;padding-top:20px;border-top:2px solid var(--line)}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--acc);margin-bottom:18px}
 </style>
+<img class="logo" src="logo.png" alt="BAPS Better Living" width="480" height="375">
 <header>
   <span class="dot" aria-hidden="true"></span>
   <h1>Your Voice Matters</h1>
